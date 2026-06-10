@@ -1,0 +1,443 @@
+================================================================================
+  CRYPTO APP — CODEBASE EXPLANATION (Explained in Relation to Flutter)
+================================================================================
+Last updated: 2026-05-23
+
+This document explains the project structure, architecture, and implementation
+of the Crypto trading app — a React Native (Expo) project — using Flutter
+concepts as a reference point so Flutter developers can orient themselves quickly.
+
+--------------------------------------------------------------------------------
+TECH STACK OVERVIEW
+--------------------------------------------------------------------------------
+
+Flutter equivalent            What this project uses
+----------------------------  --------------------------------------------------
+Flutter SDK                   React Native 0.81 + Expo SDK 54
+pubspec.yaml                  package.json
+lib/                          src/
+go_router / auto_route        expo-router (file-based routing)
+Provider / BLoC / Riverpod    Redux Toolkit (RTK Query) + react-redux
+dio / http                    RTK Query's fetchBaseQuery (built on fetch)
+flutter_svg                   react-native-svg
+cached_network_image          expo-image
+showBottomSheet               @gorhom/bottom-sheet
+flutter_form_builder          zod (schema-based form validation)
+dart:typed_data               TypeScript interfaces
+StatefulWidget setState       React useState() hook
+FutureBuilder                 RTK Query auto-generated hooks (useXxxQuery)
+AnimatedList / FlatList       FlatList (React Native)
+Navigator.push / pop          router.push / router.back (expo-router)
+SafeArea widget               SafeAreaView (React Native)
+Scaffold                      SafeAreaView + custom layout
+Column / Row                  View with flexDirection: 'column' / 'row'
+Text widget                   Text (React Native)
+GestureDetector / InkWell     TouchableOpacity (React Native)
+Image.asset()                 require('../assets/...') + Image / expo-image
+ThemeData / ColorScheme       StyleSheet.create() + shared hex color constants
+
+
+--------------------------------------------------------------------------------
+PROJECT STRUCTURE
+--------------------------------------------------------------------------------
+
+crypto/
+├── app/                        ← Like the "pages" in go_router. Expo reads this
+│   │                             folder the same way Flutter's go_router reads
+│   │                             route definitions — file name = route path.
+│   ├── _layout.tsx             ← Root layout. Flutter equivalent: MaterialApp
+│   │                             at the top of main.dart. Wraps every screen
+│   │                             in the Redux Provider (like MultiProvider in
+│   │                             Flutter) and declares all Stack.Screen routes
+│   │                             (like GoRouter's routes list).
+│   ├── index.tsx               ← Splash screen. The first widget Flutter shows
+│   │                             before routing to the first real screen.
+│   │                             Uses setTimeout → router.replace('/onboarding').
+│   ├── onboarding.tsx          ← Re-exports from src/. Acts like a thin route
+│   ├── login.tsx                 entry point — Flutter devs can think of these
+│   ├── signup.tsx                as the "pages" folder in go_router while the
+│   ├── verify-otp.tsx            actual widget code lives in lib/features/.
+│   ├── success.tsx
+│   ├── menu.tsx
+│   ├── notifications.tsx
+│   ├── referral.tsx
+│   ├── scan-qr.tsx
+│   └── (tabs)/                 ← Parentheses = route group (no URL segment).
+│       │                         Flutter equivalent: ShellRoute or a named
+│       │                         route group in go_router.
+│       ├── _layout.tsx         ← Declares the bottom tab bar. Flutter equiv:
+│       │                         BottomNavigationBar / NavigationBar inside a
+│       │                         Scaffold. Tabs are floating (position: absolute)
+│       │                         with a dark background (#171C20).
+│       ├── home.tsx            ← Re-exports HomeScreen from src/
+│       ├── markets.tsx         ← Re-exports MarketsScreen
+│       ├── trades.tsx          ← Re-exports TradesScreen
+│       ├── activity.tsx        ← Re-exports ActivityScreen
+│       └── wallets.tsx         ← Re-exports WalletsScreen
+│
+├── src/                        ← Main source folder. Flutter's lib/
+│   ├── components/             ← Shared/reusable widgets. Flutter's widgets/
+│   │   ├── CustomButton.tsx    ← Like a custom ElevatedButton widget.
+│   │   │                         Accepts title, disabled state, loading children.
+│   │   │                         Green (#60d3a5) when active, grey when disabled.
+│   │   └── CustomTextInput.tsx ← Like TextField in Flutter. Supports labels,
+│   │                             password toggle (eye icon), placeholder text.
+│   │
+│   ├── store/                  ← State management layer. Flutter's BLoC/Provider
+│   │   ├── index.ts            ← configureStore() = Flutter's ProviderScope or
+│   │   │                         MultiProvider at the app root. Registers the
+│   │   │                         single RTK Query reducer and its middleware.
+│   │   └── api.ts              ← createApi() is the central API client.
+│   │                             Flutter equivalent: a Dio instance or http
+│   │                             client configured once and shared via Provider.
+│   │                             Base URL: https://crypto-api-guwm.onrender.com
+│   │                             Timeout: 90 seconds.
+│   │
+│   └── features/               ← Feature-first folder (same pattern used in
+│       │                         Flutter with feature-first architecture).
+│       ├── auth/
+│       │   ├── auth_services/  ← Data layer. Flutter equivalent: Repository +
+│       │   │   │                 DataSource classes. Each file injects endpoints
+│       │   │   │                 into the central api using api.injectEndpoints().
+│       │   │   │                 This is like calling Dio.get/post inside a repo.
+│       │   │   ├── auth_service.tsx    ← register, login, OTP, 2FA, KYC endpoints
+│       │   │   ├── market_services.tsx ← asset list, asset detail, live prices
+│       │   │   ├── wallet_services.tsx ← wallet balance, deposit, withdrawal, txns
+│       │   │   ├── trade_services.tsx  ← create quote, execute trade (buy/sell/swap)
+│       │   │   ├── user_services.tsx   ← profile, settings, PIN, watchlist, notifs
+│       │   │   └── health_services.tsx ← API health check
+│       │   ├── components/     ← Auth-specific reusable widgets
+│       │   │   ├── AuthTabs.tsx      ← Sign in / Sign up tab toggle at the top
+│       │   │   │                       of auth screens. Flutter: TabBar widget.
+│       │   │   └── SocialButton.tsx  ← Facebook / Google login buttons.
+│       │   ├── screens/        ← Flutter's "pages" or "views"
+│       │   │   ├── LoginScreen.tsx    ← Email or mobile login, zod validation,
+│       │   │   │                       calls useLoginMutation (RTK), navigates
+│       │   │   │                       to /(tabs)/home on success.
+│       │   │   ├── SignupScreen.tsx   ← Register + auto-request OTP, navigates
+│       │   │   │                       to /verify-otp with email param.
+│       │   │   ├── SignupMobileScreen.tsx ← Mobile-number signup variant.
+│       │   │   ├── VerifyOTPScreen.tsx    ← 6-box OTP entry with countdown timer
+│       │   │   │                           and resend. Uses hidden TextInput trick
+│       │   │   │                           (Flutter equivalent: OTP input with
+│       │   │   │                           FocusNode chain).
+│       │   │   └── SuccessScreen.tsx  ← Account created confirmation page.
+│       │   └── validation.ts   ← Zod schemas for login and signup. Flutter
+│       │                         equivalent: FormKey + validator callbacks or
+│       │                         a dedicated validation package.
+│       │
+│       ├── onboarding/
+│       │   └── screens/OnboardingScreen.tsx ← 3-slide horizontal PageView
+│       │                                      (Flutter: PageView.builder).
+│       │                                      Uses FlatList with pagingEnabled.
+│       │                                      Dot indicators + Next button.
+│       │                                      Final slide navigates to /login.
+│       │
+│       ├── tabs/
+│       │   └── screens/        ← The 5 main tab screens
+│       │       ├── HomeScreen.tsx    ← Dashboard. Quick-action grid (8 items,
+│       │       │                       4-per-row like GridView), promo banners,
+│       │       │                       horizontal coin lists (recent + top coins).
+│       │       │                       Assets loaded from local SVG icons.
+│       │       ├── MarketsScreen.tsx ← Market listing. Convert/Spot/Margin/Fiat
+│       │       │                       tab switcher. FlatList of coins with inline
+│       │       │                       SVG sparkline charts (react-native-svg).
+│       │       ├── TradesScreen.tsx  ← Trading screen. Candlestick chart (SVG),
+│       │       │                       time interval selector, order book
+│       │       │                       (bid/ask columns), Buy/Sell buttons that
+│       │       │                       open a @gorhom/bottom-sheet with order
+│       │       │                       form (price, quantity, % slider).
+│       │       ├── ActivityScreen.tsx ← Transaction history. Quick links at top
+│       │       │                        (Deposit, Withdraw, Buy Order), recent
+│       │       │                        activity list with Filled/Cancelled tags.
+│       │       └── WalletsScreen.tsx  ← Portfolio screen. Balance hero card with
+│       │                               show/hide toggle, Deposit/Withdraw/Transfer
+│       │                               action buttons, asset list.
+│       │
+│       ├── menu/
+│       │   └── screens/MenuScreen.tsx  ← Fullscreen modal (Flutter: showModal-
+│       │                                  BottomSheet or a modal route). User
+│       │                                  card, icon grids for Common/Trade/Finance
+│       │                                  sections.
+│       │
+│       ├── notifications/
+│       │   └── screens/NotificationsScreen.tsx ← FlatList of notifications with
+│       │                                         read/unread dot indicator and
+│       │                                         "Mark Read All" action.
+│       │
+│       ├── referral/
+│       │   └── screens/ReferralScreen.tsx ← QR code display screen. Shows BTC
+│       │                                    wallet address with copy button.
+│       │                                    Loads QR image from external API.
+│       │
+│       └── scan-qr/
+│           └── screens/ScanQRScreen.tsx ← QR scanner placeholder UI. Corner
+│                                          bracket frame drawn with absolute-
+│                                          positioned Views (no actual camera
+│                                          integration yet).
+│
+├── assets/
+│   ├── icons/                  ← SVG icon files (home actions, coin logos, nav)
+│   └── images/                 ← PNG images (splash, onboarding, charts, etc.)
+│
+└── app.json                    ← Expo config. Flutter equivalent: pubspec.yaml
+                                  + AndroidManifest.xml + Info.plist combined.
+
+
+--------------------------------------------------------------------------------
+ROUTING (expo-router vs go_router)
+--------------------------------------------------------------------------------
+
+Flutter go_router                       This project (expo-router)
+-------------------------------------   ----------------------------------------
+GoRouter(routes: [...])                 app/_layout.tsx Stack declarations
+GoRoute(path: '/login', ...)            app/login.tsx (file name = route)
+ShellRoute (bottom nav)                 app/(tabs)/_layout.tsx
+context.go('/home')                     router.replace('/(tabs)/home')
+context.push('/menu')                   router.push('/menu')
+context.pop()                           router.back()
+GoRouterState.pathParameters            useLocalSearchParams() hook
+Presentation.modal                      options={{ presentation: 'modal' }}
+
+The app/_layout.tsx is the root. It wraps everything in a Redux Provider
+(equivalent to Flutter's ProviderScope) and lists all Stack.Screen routes.
+The (tabs) group uses expo-router's Tabs component — file names become tab names
+automatically.
+
+
+--------------------------------------------------------------------------------
+STATE MANAGEMENT (RTK Query vs Flutter's BLoC/Provider/Riverpod)
+--------------------------------------------------------------------------------
+
+Flutter concept                 RTK Query equivalent
+------------------------------  ------------------------------------------------
+Repository class                api.injectEndpoints() file (e.g. auth_service.tsx)
+DataSource / Dio call           builder.query() or builder.mutation() definition
+Provider<MyBloc>                <Provider store={store}> in app/_layout.tsx
+BlocBuilder<MyBloc, State>      useXxxQuery() hook — auto-triggers the API call
+BlocProvider.of(context)        useAppDispatch() / useSelector() hooks
+Cubit.emit(newState)            Handled automatically by RTK Query
+FutureProvider (Riverpod)       useXxxQuery() with { data, isLoading, error }
+StateNotifierProvider           Same — RTK Query manages cache + state internally
+invalidateCache                 Handled via RTK Query tag invalidation
+
+HOW A MUTATION WORKS (Login example):
+  Flutter: context.read<AuthBloc>().add(LoginEvent(email, password))
+  This app: const [login, { isLoading }] = useLoginMutation();
+            await login({ identifier, email, password }).unwrap();
+
+HOW A QUERY WORKS (Fetch assets example):
+  Flutter: FutureBuilder(future: repo.getAssets())
+  This app: const { data, isLoading } = useGetAssetsQuery();
+            RTK Query fires the request automatically and caches the result.
+
+
+--------------------------------------------------------------------------------
+UI PATTERNS
+--------------------------------------------------------------------------------
+
+1. SCREENS
+   Every screen follows the same pattern:
+   - SafeAreaView (Flutter: Scaffold with SafeArea)
+   - StatusBar (Flutter: SystemChrome.setSystemUIOverlayStyle)
+   - Custom header row (no AppBar — manually composed with View + icons)
+   - ScrollView or FlatList content area
+   - StyleSheet.create at the bottom (Flutter: ThemeData or const Style classes)
+
+2. COLORS (Dark theme throughout)
+   Background dark:    #0B0E11   (trading screens)
+   Background medium:  #121619   (auth screens)
+   Card background:    #1E2329
+   Border/divider:     #2B3139
+   Primary green:      #00C087 / #60D3A5  (active states, buy, CTAs)
+   Red (negative):     #F6465D            (sell, losses)
+   Text muted:         #848E9C            (labels, subtitles)
+   Text primary:       #FFFFFF
+
+3. BOTTOM TAB BAR
+   Floating rounded bar (borderRadius: 24), absolute-positioned 30px from bottom.
+   5 tabs: Home | Markets | Trades | Activity | Wallets.
+   The Trades tab has a circular icon with fill/border toggle on focus.
+   Active tint: #60D3A5, Inactive tint: #5A6572.
+
+4. BOTTOM SHEET (Trades screen)
+   @gorhom/bottom-sheet is the Flutter showBottomSheet equivalent.
+   Opens at 75% of screen height with backdrop overlay.
+   Contains: order type tabs, price/quantity inputs with steppers, % slider,
+   Buy/Sell action button.
+
+5. OTP INPUT (VerifyOTPScreen)
+   6 visible boxes backed by a single hidden TextInput (opacity: 0).
+   User taps any box → focus goes to hidden input → digits mapped to boxes.
+   Flutter equivalent: a Row of TextFields with FocusNode.nextFocus() chain.
+
+6. CHARTS
+   - Sparklines in Markets: react-native-svg Path component.
+   - Candlestick chart in Trades: react-native-svg Rect + Line components.
+   - Image-based charts in Home: PNG images (long_green_chart.png etc.).
+
+7. FORM VALIDATION
+   Zod schemas in src/features/auth/validation.ts:
+   - loginSchema: identifier (min 1), email (valid email), password (min 6 chars)
+   - signupSchema: fullName (min 2), email (valid), phone (min 10), password (min 8)
+   validation.success drives the disabled state of submit buttons.
+   Flutter equivalent: GlobalKey<FormState> with validator callbacks.
+
+
+--------------------------------------------------------------------------------
+API LAYER
+--------------------------------------------------------------------------------
+
+Base URL: https://crypto-api-guwm.onrender.com
+Timeout:  90 seconds (server is on a free tier — slow cold starts)
+
+ENDPOINTS BY SERVICE:
+
+auth_service.tsx:
+  POST /auth/register           Register new user
+  POST /auth/login              Login (email or phone)
+  POST /auth/2fa/setup          Initialize 2FA
+  POST /auth/2fa/enable         Enable 2FA with TOTP code
+  POST /auth/2fa/verify         Verify 2FA challenge
+  POST /auth/2fa/disable        Disable 2FA
+  POST /auth/otp/request        Send OTP to email
+  POST /auth/otp/verify         Verify OTP code
+  POST /auth/kyc                Submit KYC documents
+
+market_services.tsx:
+  GET  /market/assets           List all crypto assets (optional ?q= search)
+  GET  /market/assets/:symbol   Single asset with chart data
+  GET  /market/trending         Trending assets
+  GET  /market/prices           Live prices for all assets
+
+wallet_services.tsx:
+  GET  /wallet                            Portfolio + balances
+  GET  /wallet/deposit-addresses          All deposit addresses
+  GET  /wallet/deposit-addresses/:symbol  Address for one asset
+  GET  /wallet/transactions               Transaction history (?status= filter)
+  GET  /wallet/transactions/:id           Single transaction
+  POST /wallet/deposit/simulate           Dev: simulate a deposit
+  POST /wallet/withdrawals                Request withdrawal
+
+trade_services.tsx:
+  POST /trade/quotes            Get a buy/sell/swap quote (price + fees)
+  POST /trade/execute           Execute a trade using a quote ID + PIN
+
+user_services.tsx:
+  GET    /me                          Current user profile
+  PATCH  /me                          Update profile
+  GET    /me/settings                 User settings
+  PATCH  /me/settings                 Update settings
+  PATCH  /me/pin                      Change transaction PIN
+  POST   /me/devices                  Register push notification device
+  GET    /me/watchlist                Watchlist assets
+  POST   /me/watchlist/:symbol        Add to watchlist
+  DELETE /me/watchlist/:symbol        Remove from watchlist
+  GET    /me/notifications            All notifications
+  PATCH  /me/notifications/:id/read   Mark one read
+  PATCH  /me/notifications/read-all   Mark all read
+
+health_services.tsx:
+  GET  /health                  Server health check
+
+PHONE NUMBER FORMATTING (Nigeria-specific):
+  auth_service.tsx has a cleanNigerianPhone() helper that strips a leading 0
+  and prepends +234 before sending to the API.
+  Flutter equivalent: a utility function in a utils.dart file.
+
+
+--------------------------------------------------------------------------------
+NAVIGATION FLOW
+--------------------------------------------------------------------------------
+
+App Launch
+  └─ app/index.tsx (SplashScreen, 2.5s timer)
+      └─ /onboarding  (3-slide FlatList PageView)
+          └─ /login   ──┐
+          └─ /signup  ──┤
+                        ├─ /verify-otp  →  /success  →  /(tabs)/home
+                        └─ direct login →  /(tabs)/home
+
+Main App (/(tabs)/*)
+  home → /scan-qr → /referral
+       → /notifications
+       → /menu (modal overlay)
+  markets   (self-contained)
+  trades    (self-contained with bottom-sheet)
+  activity  (self-contained)
+  wallets   (self-contained)
+
+
+--------------------------------------------------------------------------------
+KEY DEPENDENCIES (Flutter package equivalents)
+--------------------------------------------------------------------------------
+
+expo-router ~6.0              go_router / auto_route
+@reduxjs/toolkit ^2.11        riverpod / bloc + dio
+react-redux ^9.2              flutter_riverpod / flutter_bloc
+@gorhom/bottom-sheet ^5.1     showBottomSheet / modal_bottom_sheet package
+react-native-svg 15.12        flutter_svg
+expo-image ~3.0               cached_network_image
+react-native-reanimated ~4    flutter_animate / Animated
+expo-secure-store ~15.0       flutter_secure_storage
+react-native-gesture-handler  native gesture handling layer
+zod ^4.4                      form validators / formz package
+expo-haptics ~15.0            HapticFeedback.vibrate()
+@expo/vector-icons ^15.0      Icons / cupertino_icons / material_icons
+
+
+--------------------------------------------------------------------------------
+TYPESCRIPT INTERFACES (Dart class equivalents)
+--------------------------------------------------------------------------------
+
+Flutter Dart class              TypeScript interface in this project
+------------------------------  ------------------------------------------------
+class User { ... }              interface User { id, role, fullName, email, ... }
+class Asset { ... }             interface Asset { id, symbol, name, priceUsd, ... }
+class Wallet { ... }            interface Wallet { id, userId, balances, ... }
+class Trade { ... }             interface Quote { id, type, fromAsset, ... }
+sealed class AuthState          Managed internally by RTK Query (isLoading, error)
+
+All interfaces are co-located with the service file that uses them, then
+exported and re-used across other service files (e.g. wallet_services re-uses
+Transaction in trade_services).
+
+
+--------------------------------------------------------------------------------
+FLUTTER vs REACT NATIVE QUICK CHEAT SHEET
+--------------------------------------------------------------------------------
+
+Flutter                         React Native (this project)
+------------------------------  ------------------------------------------------
+Widget                          Component
+Column / Row                    View (flexDirection: 'column' / 'row')
+Container                       View + StyleSheet
+SizedBox                        View with width/height style
+Text                            Text
+InkWell / GestureDetector       TouchableOpacity
+Image.asset()                   <Image source={require('../...')} />
+ListView / FlatList             ScrollView / FlatList
+PageView                        FlatList with pagingEnabled
+TabBar / BottomNavigationBar    Tabs (expo-router)
+Scaffold                        SafeAreaView + manual layout
+AppBar                          Custom header View (no built-in AppBar)
+CircularProgressIndicator       ActivityIndicator
+setState()                      useState() setter
+initState / didChangeDependencies  useEffect(() => {}, [deps])
+BuildContext                    Props / Hooks (no explicit context object)
+Navigator.push()                router.push()
+Navigator.pop()                 router.back()
+Navigator.pushReplacement()     router.replace()
+GoRouterState.pathParams        useLocalSearchParams()
+Provider / ChangeNotifier       Redux store + useSelector
+BLoC / Cubit                    RTK Query slice + auto-generated hooks
+Dio.get() / Dio.post()          builder.query() / builder.mutation()
+FutureBuilder                   RTK Query useXxxQuery hook
+pubspec.yaml                    package.json
+flutter pub get                 npm install
+flutter run                     npx expo start
+dart analyze                    npx tsc --noEmit (TypeScript check)
+
+================================================================================
+END OF DOCUMENT
+================================================================================

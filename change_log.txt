@@ -1,0 +1,246 @@
+================================================================================
+  CRYPTO APP — AI CHANGE LOG
+================================================================================
+This document tracks every change made by Claude (AI assistant) in this project.
+It is updated after every session in which files are created, modified, or deleted.
+Format per entry: date, files affected, and a plain description of what changed.
+
+INSTRUCTIONS FOR FUTURE UPDATES:
+  - Append a new entry at the BOTTOM of this file after each change session.
+  - Never delete old entries — this file is a permanent running log.
+  - Include the file path relative to the project root.
+  - Be specific: say what was added/removed/changed and why.
+
+================================================================================
+CHANGE HISTORY
+================================================================================
+
+--------------------------------------------------------------------------------
+DATE: 2026-05-23
+SESSION: Initial documentation setup
+AUTHOR: Claude (AI assistant)
+--------------------------------------------------------------------------------
+
+FILES CREATED:
+  1. codebase_explanation.txt
+     - Created from scratch (previous version existed but was incomplete).
+     - Completely rewrote the file with a comprehensive explanation of the
+       entire codebase explained using Flutter concepts as analogies.
+     - Covers: tech stack comparison table, full folder/file structure with
+       Flutter equivalents, routing (expo-router vs go_router), state management
+       (RTK Query vs BLoC/Provider/Riverpod), UI patterns (colors, bottom sheet,
+       OTP input, charts, form validation), full API endpoint reference for all
+       6 service files, navigation flow diagram, key dependency mappings,
+       TypeScript interface vs Dart class comparison, and a Flutter-to-React
+       Native quick cheat sheet.
+
+  2. change_log.txt (this file)
+     - Created from scratch.
+     - Establishes the AI change log format for this project.
+     - Will be updated every time the AI assistant makes changes.
+
+FILES READ (no changes made — read for analysis):
+  - app/_layout.tsx               (root layout / stack navigator)
+  - app/(tabs)/_layout.tsx        (bottom tab bar definition)
+  - app/(tabs)/home.tsx           (re-export entry point)
+  - app/(tabs)/markets.tsx        (re-export entry point)
+  - app/(tabs)/trades.tsx         (re-export entry point)
+  - app/(tabs)/activity.tsx       (re-export entry point)
+  - app/(tabs)/wallets.tsx        (re-export entry point)
+  - app/index.tsx                 (splash screen)
+  - app/success.tsx               (re-export entry point)
+  - src/store/index.ts            (Redux store configuration)
+  - src/store/api.ts              (RTK Query base API client)
+  - src/features/auth/auth_services/auth_service.tsx
+  - src/features/auth/auth_services/market_services.tsx
+  - src/features/auth/auth_services/wallet_services.tsx
+  - src/features/auth/auth_services/trade_services.tsx
+  - src/features/auth/auth_services/user_services.tsx
+  - src/features/auth/auth_services/health_services.tsx
+  - src/features/auth/components/AuthTabs.tsx
+  - src/features/auth/components/SocialButton.tsx
+  - src/features/auth/screens/LoginScreen.tsx
+  - src/features/auth/screens/SignupScreen.tsx
+  - src/features/auth/screens/VerifyOTPScreen.tsx
+  - src/features/auth/screens/SuccessScreen.tsx
+  - src/features/auth/validation.ts
+  - src/features/onboarding/screens/OnboardingScreen.tsx
+  - src/features/tabs/screens/HomeScreen.tsx
+  - src/features/tabs/screens/MarketsScreen.tsx
+  - src/features/tabs/screens/TradesScreen.tsx
+  - src/features/tabs/screens/ActivityScreen.tsx
+  - src/features/tabs/screens/WalletsScreen.tsx
+  - src/features/menu/screens/MenuScreen.tsx
+  - src/features/notifications/screens/NotificationsScreen.tsx
+  - src/features/referral/screens/ReferralScreen.tsx
+  - src/features/scan-qr/screens/ScanQRScreen.tsx
+  - src/components/CustomButton.tsx
+  - src/components/CustomTextInput.tsx
+  - package.json
+  - app.json
+
+--------------------------------------------------------------------------------
+(Future entries go below this line)
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+DATE: 2026-05-27
+SESSION: Per-file code explanation docs (Flutter/GetX analogies)
+AUTHOR: Claude (AI assistant)
+--------------------------------------------------------------------------------
+
+FILES CREATED: 29 new txt explanation files under src/docs/
+  (Each file explains one src/ source file using Flutter MVC/GetX analogies)
+
+  STORE:
+  1. src/docs/store/index.txt
+     - Explains the Redux store setup (configureStore, reducers, middleware)
+     - Flutter analog: main.dart provider/GetX setup
+
+  2. src/docs/store/api.txt
+     - Explains the RTK Query base API client (baseUrl, timeout, auth interceptor)
+     - Flutter analog: Dio base client with RequestInterceptor
+
+  3. src/docs/store/authSlice.txt
+     - Explains the auth state slice (token, refreshToken, user)
+     - Explains setCredentials and clearCredentials actions
+     - Flutter analog: GetX AuthController with Rx variables
+
+  SHARED COMPONENTS:
+  4. src/docs/components/CustomButton.txt
+     - Explains reusable button (disabled states, children slot for spinner)
+     - Flutter analog: custom ElevatedButton widget
+
+  5. src/docs/components/CustomTextInput.txt
+     - Explains reusable text input with optional password eye-toggle
+     - Flutter analog: custom TextFormField widget
+
+  AUTH SERVICES:
+  6. src/docs/features/auth/auth_services/auth_service.txt
+     - Explains all auth data models (User, AuthTokenData, OTP types, KYC types)
+     - Explains all auth API endpoints (register, login, OTP, 2FA, KYC, session)
+     - Explains cleanNigerianPhone utility
+     - Flutter analog: AuthRepository + auth model classes
+
+  7. src/docs/features/auth/auth_services/health_services.txt
+     - Explains the single GET /health endpoint
+     - Flutter analog: minimal ping repository
+
+  8. src/docs/features/auth/auth_services/market_services.txt
+     - Explains market data models (Asset, LivePrice, ChartPoint, etc.)
+     - Explains all market endpoints (getAssets, trending, live prices)
+     - Explains getAssetIconUri utility
+     - Flutter analog: MarketRepository + market model classes
+
+  9. src/docs/features/auth/auth_services/trade_services.txt
+     - Explains trade flow (quote-then-execute two-step pattern)
+     - Explains Quote, CreateQuoteRequest, ExecuteTradeRequest models
+     - Explains cache invalidation after trade execution
+     - Flutter analog: TradeRepository
+
+  10. src/docs/features/auth/auth_services/user_services.txt
+      - Explains all /me endpoints: profile, settings, PIN, devices,
+        watchlist, price alerts, notifications
+      - Flutter analog: UserRepository (multi-concern)
+
+  11. src/docs/features/auth/auth_services/wallet_services.txt
+      - Explains wallet data models (Balance, Wallet, Transaction, Withdrawal)
+      - Explains all wallet endpoints (wallet, portfolio history, deposits,
+        transactions, simulate deposit, withdrawal)
+      - Flutter analog: WalletRepository + wallet model classes
+
+  AUTH FEATURE COMPONENTS:
+  12. src/docs/features/auth/components/AuthTabs.txt
+      - Explains the Sign in / Sign up pill tab toggle component
+      - Flutter analog: custom TabBar widget for auth screens
+
+  13. src/docs/features/auth/components/SocialButton.txt
+      - Explains the Facebook/Google social login button (UI placeholder)
+      - Flutter analog: custom SocialLoginButton widget
+
+  AUTH SCREENS:
+  14. src/docs/features/auth/screens/LoginScreen.txt
+      - Explains email/phone toggle login, Zod validation, login API flow,
+        2FA check, credential dispatch, social/fingerprint UI placeholders
+      - Flutter analog: LoginScreen with AuthController
+
+  15. src/docs/features/auth/screens/SignupScreen.txt
+      - Explains full registration form, register + requestOTP chained flow,
+        navigation to OTP screen
+      - Flutter analog: RegisterScreen with AuthController
+
+  16. src/docs/features/auth/screens/SignupMobileScreen.txt
+      - Explains phone-first registration with optional fields and defaults
+      - Flutter analog: PhoneSignupScreen
+
+  17. src/docs/features/auth/screens/VerifyOTPScreen.txt
+      - Explains hidden TextInput trick for custom OTP box UI,
+        countdown timer, verify and resend flows
+      - Flutter analog: OtpVerificationScreen
+
+  18. src/docs/features/auth/screens/SuccessScreen.txt
+      - Explains the post-OTP success confirmation screen (static/no state)
+      - Flutter analog: StatelessWidget result page
+
+  AUTH VALIDATION:
+  19. src/docs/features/auth/validation.txt
+      - Explains Zod schemas for login (email/phone) and signup validation
+      - Flutter analog: FormValidator utility class
+
+  FEATURE SCREENS:
+  20. src/docs/features/onboarding/screens/OnboardingScreen.txt
+      - Explains 3-slide FlatList carousel, scroll tracking, dot indicator
+      - Flutter analog: PageView onboarding screen
+
+  21. src/docs/features/menu/screens/MenuScreen.txt
+      - Explains the menu feature grid (Common, Trade, Finance sections)
+      - Notes: user card uses placeholder data, most items are UI scaffolds
+      - Flutter analog: MenuScreen with GridView sections
+
+  22. src/docs/features/notifications/screens/NotificationsScreen.txt
+      - Explains FlatList notification feed with mock data
+      - Notes: API endpoints exist but not yet wired to this screen
+      - Flutter analog: NotificationsScreen with ListView
+
+  23. src/docs/features/referral/screens/ReferralScreen.txt
+      - Explains QR code display screen (actual component: MyQRCodeScreen)
+      - Notes: all data is hardcoded placeholder
+      - Flutter analog: QrCodeScreen
+
+  24. src/docs/features/scan-qr/screens/ScanQRScreen.txt
+      - Explains QR scanner UI scaffold (no camera, corner bracket CSS trick)
+      - Flutter analog: ScanQrScreen placeholder
+
+  TAB SCREENS:
+  25. src/docs/features/tabs/screens/HomeScreen.txt
+      - Explains dashboard: quick action grid, promo cards, live prices,
+        trending coins with polling
+      - Flutter analog: HomeScreen with MarketController + UserController
+
+  26. src/docs/features/tabs/screens/MarketsScreen.txt
+      - Explains searchable asset list with sparkline SVG charts, polling,
+        server-side search, loading/empty/fetching states
+      - Flutter analog: MarketsScreen with MarketController
+
+  27. src/docs/features/tabs/screens/TradesScreen.txt
+      - Explains candlestick chart (SVG), order book, time intervals,
+        buy/sell bottom sheet (gorhom/bottom-sheet) — all mock data
+      - Notes: trade_services not yet integrated
+      - Flutter analog: TradingScreen scaffold
+
+  28. src/docs/features/tabs/screens/ActivityScreen.txt
+      - Explains transaction list with type/status filter chips, color lookup
+        tables, formatted dates, polling, empty state
+      - Flutter analog: ActivityScreen with WalletController
+
+  29. src/docs/features/tabs/screens/WalletsScreen.txt
+      - Explains portfolio balance hero card, eye toggle, asset list with
+        live USD value calculation from price map, masked amounts
+      - Flutter analog: WalletsScreen with WalletController + MarketController
+
+FILES READ (no changes made — read for analysis):
+  All 29 source files in src/ were read to produce the documentation above.
+
+================================================================================
+END OF LOG
+================================================================================
