@@ -62,7 +62,7 @@ export default function HomeScreen() {
       return "Your identity is under review. Trading and withdrawals unlock after approval.";
     if (kycStatus === "rejected")
       return "Your KYC was rejected. Resubmit documents to unlock trading.";
-    return "Your portfolio is growing. Complete verification to unlock trading and withdrawals.";
+    return "Trading and withdrawals are locked until your identity is approved.";
   };
 
   const quickActions = [
@@ -147,49 +147,6 @@ export default function HomeScreen() {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
       >
-        {/* ── Hero ── */}
-        <View style={styles.heroSection}>
-          <Text style={styles.heroGreeting}>Hello, {firstName}</Text>
-
-          <View style={styles.heroBalanceRow}>
-            <View>
-              <Text style={styles.heroBalanceLabel}>Portfolio balance</Text>
-              <Text style={styles.heroBalance}>
-                $
-                {portfolioValue.toLocaleString("en-US", {
-                  minimumFractionDigits: 2,
-                  maximumFractionDigits: 2,
-                })}
-              </Text>
-            </View>
-            {!canTrade && (
-              <View style={styles.tierBadge}>
-                <Text style={styles.tierBadgeText}>
-                  {kycStatus === "pending" ? "Under review" : "Starter level"}
-                </Text>
-              </View>
-            )}
-          </View>
-
-          {/* ── KYC Banner ── */}
-          {!canTrade && (
-            <TouchableOpacity
-              style={styles.kycBanner}
-              onPress={() => router.push("/kyc" as any)}
-              activeOpacity={0.8}
-            >
-              <View style={styles.kycBannerIconWrap}>
-                <Ionicons name="lock-closed-outline" size={20} color="#848E9C" />
-              </View>
-              <View style={styles.kycBannerBody}>
-                <Text style={styles.kycBannerTitle}>Verify to trade</Text>
-                <Text style={styles.kycBannerDesc}>{kycBannerMessage()}</Text>
-              </View>
-              <Text style={styles.kycBannerCta}>Start</Text>
-            </TouchableOpacity>
-          )}
-        </View>
-
         {/* ── Quick Actions ── */}
         <View style={styles.actionGrid}>
           {quickActions.map((action, index) => (
@@ -204,6 +161,48 @@ export default function HomeScreen() {
 
         {/* ── Promo Cards ── */}
         <View style={styles.promoSection}>
+          {/* ── Hero ── */}
+          <View style={styles.heroSection}>
+            {/* <Text style={styles.heroGreeting}>Hello, {firstName}</Text> */}
+
+            {/* <View style={styles.heroBalanceRow}>
+              <View>
+                <Text style={styles.heroBalanceLabel}>Portfolio balance</Text>
+                <Text style={styles.heroBalance}>
+                  $
+                  {portfolioValue.toLocaleString("en-US", {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2,
+                  })}
+                </Text>
+              </View>
+              {!canTrade && (
+                <View style={styles.tierBadge}>
+                  <Text style={styles.tierBadgeText}>
+                    {kycStatus === "pending" ? "Under review" : "Starter level"}
+                  </Text>
+                </View>
+              )}
+            </View> */}
+
+            {/* ── KYC Banner ── */}
+            {!canTrade && (
+              <TouchableOpacity
+                style={styles.kycBanner}
+                onPress={() => router.push("/kyc" as any)}
+                activeOpacity={0.8}
+              >
+                <View style={styles.kycBannerIconWrap}>
+                  <Ionicons name="alert-outline" size={20} color="#f0a500" />
+                </View>
+                <View style={styles.kycBannerBody}>
+                  <Text style={styles.kycBannerTitle}>Verify to trade</Text>
+                  <Text style={styles.kycBannerDesc}>{kycBannerMessage()}</Text>
+                </View>
+                <Text style={styles.kycBannerCta}>Start</Text>
+              </TouchableOpacity>
+            )}
+          </View>
           <View style={styles.promoContainer}>
             <TouchableOpacity style={styles.promoCard}>
               <View style={styles.promoLeft}>
@@ -244,10 +243,7 @@ export default function HomeScreen() {
           </View>
 
           {isLoadingTrending ? (
-            <ActivityIndicator
-              color="#60D3A5"
-              style={{ marginVertical: 20 }}
-            />
+            <ActivityIndicator color="#60D3A5" style={{ marginVertical: 20 }} />
           ) : (
             <View style={styles.trendingList}>
               {trendingCoins.map((coin, index) => {
@@ -257,7 +253,8 @@ export default function HomeScreen() {
                     key={index}
                     style={[
                       styles.trendingRow,
-                      index < trendingCoins.length - 1 && styles.trendingRowBorder,
+                      index < trendingCoins.length - 1 &&
+                        styles.trendingRowBorder,
                     ]}
                   >
                     <View style={styles.trendingLeft}>
@@ -382,7 +379,7 @@ const styles = StyleSheet.create({
   kycBanner: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#1a1e24",
+    backgroundColor: "#E3E8ED",
     borderRadius: 14,
     borderWidth: 1,
     borderColor: "rgba(255,255,255,0.08)",
@@ -403,7 +400,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   kycBannerTitle: {
-    color: "#EAECEF",
+    // color: "#EAECEF",
     fontSize: 14,
     fontWeight: "700",
     marginBottom: 3,
@@ -414,7 +411,7 @@ const styles = StyleSheet.create({
     lineHeight: 16,
   },
   kycBannerCta: {
-    color: "#60D3A5",
+    // color: "#60D3A5",
     fontSize: 13,
     fontWeight: "700",
   },
