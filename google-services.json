@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "179234955813",
+    "project_id": "tminus-44f86",
+    "storage_bucket": "tminus-44f86.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:179234955813:android:32aca21bb78e83c553d5cc",
+        "android_client_info": {
+          "package_name": "com.anonymous.crypto"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyANf5gn1_dgU8hC-215sYCJCvdApXX-7Zs"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

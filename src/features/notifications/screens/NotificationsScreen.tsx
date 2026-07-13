@@ -1,136 +1,123 @@
-import { Ionicons } from "@expo/vector-icons";
-import { useRouter } from "expo-router";
-import { StatusBar } from "expo-status-bar";
-import React, { useState } from "react";
-import {
-    FlatList,
-    Image,
-    SafeAreaView,
-    StyleSheet,
-    Text,
-    TouchableOpacity,
-    View,
-} from "react-native";
+import React from 'react';
+import { View, Text, StyleSheet, TouchableOpacity, SafeAreaView, ActivityIndicator, FlatList } from 'react-native';
+import { useRouter } from 'expo-router';
+import { Ionicons } from '@expo/vector-icons';
+import { StatusBar } from 'expo-status-bar';
+import { useGetNotificationsQuery, useMarkNotificationReadMutation, useMarkAllNotificationsReadMutation, Notification } from '../../auth/auth_services/user_services';
 
-const NotificationItem = ({ type, title, message, time, isRead }: any) => (
-  <TouchableOpacity style={styles.notificationItem}>
-    <View style={styles.notificationHeader}>
-      <Text style={styles.notificationTitle}>{title}</Text>
-      {!isRead && <View style={styles.unreadDot} />}
-    </View>
-    <Text style={styles.notificationMessage} numberOfLines={2}>
-      {message}
-    </Text>
-  </TouchableOpacity>
-);
+const BG = '#0B0E11';
+const CARD = '#1a2228';
+const TEXT = '#ffffff';
+const SUBTEXT = '#8b95a1';
+const GREEN = '#60d3a5';
+
+const timeago = (dateString: string) => {
+  const date = new Date(dateString);
+  const now = new Date();
+  const seconds = Math.floor((now.getTime() - date.getTime()) / 1000);
+  if (seconds < 60) return 'just now';
+  const minutes = Math.floor(seconds / 60);
+  if (minutes < 60) return `${minutes} min ago`;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return `${hours} hours ago`;
+  const days = Math.floor(hours / 24);
+  return `${days} days ago`;
+};
+
+const getIconName = (type: string, title: string, body: string) => {
+  const text = (type + ' ' + title + ' ' + body).toLowerCase();
+  if (text.includes('swap')) return 'swap-horizontal';
+  if (text.includes('buy') || text.includes('bought')) return 'arrow-down';
+  if (text.includes('sell') || text.includes('sold')) return 'arrow-up';
+  return 'notifications';
+};
 
 export default function NotificationsScreen() {
   const router = useRouter();
-  const [isEmpty, setIsEmpty] = useState(false);
+  const { data: notifResponse, isLoading } = useGetNotificationsQuery();
+  const [markRead] = useMarkNotificationReadMutation();
+  const [markAllRead] = useMarkAllNotificationsReadMutation();
+  
+  const notifications = notifResponse?.data || [];
 
-  const notifications = [
-    {
-      id: "1",
-      title: "Withdrawal Successful",
-      message: "You have successfully withdrawn Lorem ipsum dolor sit...",
-      time: "2 mins ago",
-      isRead: false,
-    },
-    {
-      id: "2",
-      title: "Deposit Successful",
-      message: "You have successfully deposited Lorem ipsum dolor sit...",
-      time: "1 hour ago",
-      isRead: false,
-    },
-    {
-      id: "3",
-      title: "Login From An Unknown Device",
-      message: "Your account was logged from an unknown device lorem...",
-      time: "3 hours ago",
-      isRead: false,
-      isWarning: true,
-    },
-    {
-      id: "4",
-      title: "Withdrawal Successful",
-      message: "You have successfully withdrawn Lorem ipsum dolor sit...",
-      time: "5 hours ago",
-      isRead: true,
-    },
-    {
-      id: "5",
-      title: "Withdrawal Successful",
-      message: "You have successfully withdrawn Lorem ipsum dolor sit...",
-      time: "1 day ago",
-      isRead: true,
-    },
-  ];
+  const handleMarkAllAsRead = async () => {
+    await markAllRead();
+  };
+
+  const handlePressNotification = async (item: Notification) => {
+    if (!item.isRead) {
+      await markRead(item.id);
+    }
+  };
+
+  const renderItem = ({ item }: { item: Notification }) => {
+    const isUnread = !item.isRead;
+    return (
+      <TouchableOpacity 
+        style={styles.notifItem}
+        onPress={() => handlePressNotification(item)}
+      >
+        <View style={styles.notifIconWrapper}>
+          <Ionicons name={getIconName(item.type, item.title, item.body) as any} size={20} color={GREEN} />
+        </View>
+        <View style={styles.notifInfo}>
+          <Text style={styles.notifTitle}>{item.title}</Text>
+          <Text style={styles.notifSub} numberOfLines={2}>{item.body}</Text>
+        </View>
+        <Text style={[styles.notifTime, { color: isUnread ? GREEN : SUBTEXT }]}>
+          {timeago(item.createdAt)}
+        </Text>
+      </TouchableOpacity>
+    );
+  };
 
   return (
     <SafeAreaView style={styles.container}>
       <StatusBar style="light" />
 
+      {/* Decorative curves */}
+      <View style={styles.topRightCurve} />
+      <View style={styles.bottomLeftCurve} />
+
       <View style={styles.header}>
-        <TouchableOpacity style={styles.profileButton}>
-          <Image
-            source={{ uri: "https://i.pravatar.cc/100" }}
-            style={styles.avatar}
-          />
+        <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
+          <Ionicons name="arrow-back" size={24} color={TEXT} />
         </TouchableOpacity>
-
-        <View style={styles.headerRight}>
-          <TouchableOpacity style={styles.headerIcon}>
-            <Ionicons name="search-outline" size={24} color="#FFFFFF" />
-          </TouchableOpacity>
-          <TouchableOpacity style={styles.headerIcon}>
-            <Ionicons name="copy-outline" size={24} color="#FFFFFF" />
-          </TouchableOpacity>
-          <TouchableOpacity style={styles.headerIcon}>
-            <Ionicons name="notifications-outline" size={24} color="#00C087" />
-          </TouchableOpacity>
-        </View>
       </View>
 
-      <View style={styles.subHeader}>
+      <View style={styles.content}>
         <Text style={styles.title}>Notifications</Text>
-        <View style={styles.headerActions}>
-          <TouchableOpacity onPress={() => setIsEmpty(!isEmpty)}>
-            <Text style={styles.markReadAll}>Mark Read All</Text>
-          </TouchableOpacity>
-          <TouchableOpacity style={styles.filterButton}>
-            <Ionicons name="filter-outline" size={20} color="#FFFFFF" />
-          </TouchableOpacity>
-        </View>
-      </View>
+        <Text style={styles.subtitle}>Security, KYC, transaction, and alert messages.</Text>
 
-      {
-      // isEmpty ? (
-      //   <View style={styles.emptyContainer}>
-      //     <Image
-      //       source={{
-      //         uri: "https://cdn-icons-png.flaticon.com/512/5968/5968260.png",
-      //       }} // Placeholder for illustration
-      //       style={styles.emptyImage}
-      //     />
-      //     <Text style={styles.emptyTitle}>You have no notifications</Text>
-      //     <Text style={styles.emptySubtitle}>Lorem ipsum lorem ipsum</Text>
-      //   </View>
-      // ) :
-       (
-        <FlatList
-          data={notifications}
-          keyExtractor={(item) => item.id}
-          renderItem={({ item }) => (
-            <NotificationItem
-              title={item.title}
-              message={item.message}
-              isRead={item.isRead}
-            />
-          )}
-          contentContainerStyle={styles.listContent}
-        />
-      )}
+        {notifications.length > 0 && (
+          <TouchableOpacity style={styles.markAllBtn} onPress={handleMarkAllAsRead}>
+            <Text style={styles.markAllText}>Mark all as read</Text>
+          </TouchableOpacity>
+        )}
+
+        {isLoading ? (
+          <View style={styles.loadingContainer}>
+            <ActivityIndicator color={GREEN} size="large" />
+          </View>
+        ) : notifications.length === 0 ? (
+          <View style={styles.emptyContainer}>
+            <View style={styles.emptyCard}>
+              <Text style={styles.emptyTitle}>All caught up</Text>
+              <Text style={styles.emptySub}>
+                When the list is empty, show this calm state instead of a blank screen.
+              </Text>
+            </View>
+          </View>
+        ) : (
+          <FlatList
+            data={notifications}
+            keyExtractor={item => item.id}
+            renderItem={renderItem}
+            contentContainerStyle={styles.listContent}
+            showsVerticalScrollIndicator={false}
+          />
+        )}
+      </View>
     </SafeAreaView>
   );
 }
@@ -138,105 +125,128 @@ export default function NotificationsScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#0B0E11",
+    backgroundColor: BG,
+  },
+  topRightCurve: {
+    position: 'absolute',
+    top: -50,
+    right: -50,
+    width: 200,
+    height: 200,
+    borderRadius: 100,
+    backgroundColor: 'rgba(96, 211, 165, 0.1)',
+  },
+  bottomLeftCurve: {
+    position: 'absolute',
+    bottom: -50,
+    left: -50,
+    width: 200,
+    height: 200,
+    borderRadius: 100,
+    backgroundColor: 'rgba(96, 211, 165, 0.1)',
   },
   header: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    paddingHorizontal: 16,
-    paddingVertical: 12,
+    paddingHorizontal: 20,
+    paddingTop: 10,
+    paddingBottom: 20,
   },
-  profileButton: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    overflow: "hidden",
-    backgroundColor: "#1E2329",
+  backButton: {
+    width: 40,
+    height: 40,
+    justifyContent: 'center',
+    zIndex: 10,
   },
-  avatar: {
-    width: "100%",
-    height: "100%",
-  },
-  headerRight: {
-    flexDirection: "row",
-    alignItems: "center",
-  },
-  headerIcon: {
-    marginLeft: 20,
-  },
-  subHeader: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    paddingHorizontal: 16,
-    marginVertical: 16,
+  content: {
+    flex: 1,
+    paddingHorizontal: 20,
+    zIndex: 5,
   },
   title: {
-    color: "#FFFFFF",
-    fontSize: 20,
-    fontWeight: "bold",
+    fontSize: 28,
+    fontWeight: '700',
+    color: TEXT,
+    marginBottom: 8,
   },
-  headerActions: {
-    flexDirection: "row",
-    alignItems: "center",
-  },
-  markReadAll: {
-    color: "#848E9C",
-    fontSize: 12,
-    marginRight: 16,
-  },
-  filterButton: {
-    padding: 4,
-  },
-  listContent: {
-    paddingHorizontal: 16,
-  },
-  notificationItem: {
+  subtitle: {
+    fontSize: 14,
+    color: SUBTEXT,
     marginBottom: 24,
   },
-  notificationHeader: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
+  markAllBtn: {
+    backgroundColor: CARD,
+    borderRadius: 12,
+    paddingVertical: 14,
+    alignItems: 'center',
+    marginBottom: 24,
+  },
+  markAllText: {
+    color: TEXT,
+    fontSize: 15,
+    fontWeight: '600',
+  },
+  loadingContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  listContent: {
+    paddingBottom: 40,
+  },
+  notifItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: CARD,
+    padding: 16,
+    borderRadius: 12,
+    marginBottom: 12,
+  },
+  notifIconWrapper: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: 'rgba(96, 211, 165, 0.2)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: 16,
+  },
+  notifInfo: {
+    flex: 1,
+    marginRight: 16,
+  },
+  notifTitle: {
+    color: TEXT,
+    fontSize: 16,
+    fontWeight: '600',
     marginBottom: 4,
   },
-  notificationTitle: {
-    color: "#FFFFFF",
-    fontSize: 14,
-    fontWeight: "600",
-  },
-  unreadDot: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
-    backgroundColor: "#00C087",
-  },
-  notificationMessage: {
-    color: "#848E9C",
+  notifSub: {
+    color: SUBTEXT,
     fontSize: 12,
-    lineHeight: 18,
+    lineHeight: 16,
+  },
+  notifTime: {
+    fontSize: 14,
+    fontWeight: '500',
   },
   emptyContainer: {
     flex: 1,
-    justifyContent: "center",
-    alignItems: "center",
-    paddingBottom: 100,
+    marginTop: 20,
   },
-  emptyImage: {
-    width: 120,
-    height: 120,
-    marginBottom: 24,
-    opacity: 0.5,
+  emptyCard: {
+    backgroundColor: CARD,
+    borderRadius: 16,
+    padding: 24,
   },
   emptyTitle: {
-    color: "#FFFFFF",
-    fontSize: 16,
-    fontWeight: "bold",
+    color: TEXT,
+    fontSize: 18,
+    fontWeight: '600',
     marginBottom: 8,
   },
-  emptySubtitle: {
-    color: "#848E9C",
-    fontSize: 12,
+  emptySub: {
+    color: SUBTEXT,
+    fontSize: 14,
+    lineHeight: 20,
   },
 });
+

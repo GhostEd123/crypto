@@ -66,6 +66,15 @@ export interface TwoFactorChallengeResponse {
   };
 }
 
+export interface TwoFactorStatusResponse {
+  data: {
+    twoFactorEnabled: boolean;
+    twoFactorSetupStarted: boolean;
+    recoveryCodesConfigured: boolean;
+    recoveryCodesRemaining: number;
+  };
+}
+
 export interface Setup2FAResponse {
   data: {
     secret: string;
@@ -271,6 +280,10 @@ export const authApi = api.injectEndpoints({
       }),
     }),
 
+    get2FAStatus: builder.query<TwoFactorStatusResponse, void>({
+      query: () => '/auth/2fa/status',
+    }),
+
     setup2FA: builder.mutation<Setup2FAResponse, void>({
       query: () => ({
         url: '/auth/2fa/setup',
@@ -350,6 +363,7 @@ export const {
   useGetSessionQuery,
   useLogoutMutation,
   useRefreshTokenMutation,
+  useGet2FAStatusQuery,
   useSetup2FAMutation,
   useEnable2FAMutation,
   useVerify2FAMutation,

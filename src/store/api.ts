@@ -35,7 +35,7 @@ const baseQueryWithLogging: BaseQueryFn<string | FetchArgs, unknown, FetchBaseQu
 
 export const api = createApi({
   reducerPath: 'api',
-  tagTypes: ['Me', 'Wallet', 'Transactions', 'Notifications', 'Watchlist', 'PriceAlerts'],
+  tagTypes: ['Me', 'Wallet', 'Transactions', 'Notifications', 'Watchlist', 'PriceAlerts', 'Devices'],
   baseQuery: baseQueryWithLogging,
   endpoints: () => ({}),
 });

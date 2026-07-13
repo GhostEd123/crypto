@@ -56,6 +56,15 @@ export interface RegisterDeviceResponse {
   data: DeviceRecord;
 }
 
+export interface DevicesResponse {
+  data: DeviceRecord[];
+  meta: { count: number; pushNotificationsEnabled: boolean };
+}
+
+export interface DeleteDeviceResponse {
+  data: { deleted: boolean; deviceId: string };
+}
+
 
 
 export interface WatchlistSymbolsResponse {
@@ -167,12 +176,26 @@ export const userApi = api.injectEndpoints({
     }),
 
     // Devices
+    getDevices: builder.query<DevicesResponse, void>({
+      query: () => '/me/devices',
+      providesTags: ['Devices'],
+    }),
+
     registerDevice: builder.mutation<RegisterDeviceResponse, RegisterDeviceRequest>({
       query: (data) => ({
         url: '/me/devices',
         method: 'POST',
         body: data,
       }),
+      invalidatesTags: ['Devices'],
+    }),
+
+    deleteDevice: builder.mutation<DeleteDeviceResponse, string>({
+      query: (deviceId) => ({
+        url: `/me/devices/${deviceId}`,
+        method: 'DELETE',
+      }),
+      invalidatesTags: ['Devices'],
     }),
 
     // Watchlist
@@ -259,7 +282,9 @@ export const {
   useGetSettingsQuery,
   useUpdateSettingsMutation,
   useUpdatePinMutation,
+  useGetDevicesQuery,
   useRegisterDeviceMutation,
+  useDeleteDeviceMutation,
   useGetWatchlistQuery,
   useAddToWatchlistMutation,
   useRemoveFromWatchlistMutation,

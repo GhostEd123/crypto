@@ -175,11 +175,15 @@ export default function ProfileScreen() {
 
           {/* Settings */}
           <View style={styles.settingsCard}>
-            <SettingsRow icon="shield-outline" label="Security settings" onPress={() => router.push('/setup-2fa' as any)} />
+            <SettingsRow icon="shield-outline" label="Security & 2FA" onPress={() => router.push('/setup-2fa' as any)} />
             <View style={styles.rowDivider} />
-            <SettingsRow icon="notifications-outline" label="Price alerts" />
+            <SettingsRow icon="key-outline" label="Recovery codes" onPress={() => router.push('/recovery-codes' as any)} />
             <View style={styles.rowDivider} />
-            <SettingsRow icon="notifications-circle-outline" label="Notifications" onPress={() => router.push('/notifications' as any)} />
+            <SettingsRow icon="hardware-chip-outline" label="Devices" onPress={() => router.push('/devices' as any)} />
+            <View style={styles.rowDivider} />
+            <SettingsRow icon="trending-up-outline" label="Price alerts" onPress={() => router.push('/price-alerts' as any)} />
+            <View style={styles.rowDivider} />
+            <SettingsRow icon="notifications-outline" label="Notifications" onPress={() => router.push('/notifications' as any)} />
             <View style={styles.rowDivider} />
             <SettingsRow icon="keypad-outline" label="Transaction PIN" />
           </View>
