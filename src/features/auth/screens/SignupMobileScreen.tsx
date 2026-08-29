@@ -103,7 +103,7 @@ export default function SignupMobileScreen() {
 
           <Text style={styles.title}>Register with mobile</Text>
           <Text style={styles.subtitle}>
-            Please type your number, then we'll send a verification code for
+            Please type your number, then we&apos;ll send a verification code for
             authentication.
           </Text>
 

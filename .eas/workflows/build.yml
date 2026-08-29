@@ -1,0 +1,45 @@
+name: Build
+
+on:
+  push:
+    branches: ['main']
+  workflow_dispatch:
+    inputs:
+      profile:
+        type: string
+        default: preview
+
+jobs:
+  lint:
+    name: Lint
+    type: generic
+    steps:
+      - uses: eas/checkout
+      - uses: eas/install_node_modules
+      - name: Run ESLint
+        run: npm run lint
+
+  typecheck:
+    name: Typecheck
+    type: generic
+    steps:
+      - uses: eas/checkout
+      - uses: eas/install_node_modules
+      - name: Run tsc
+        run: npx tsc --noEmit
+
+  build_ios:
+    name: Build iOS
+    needs: [lint, typecheck]
+    type: build
+    params:
+      platform: ios
+      profile: ${{ inputs.profile }}
+
+  build_android:
+    name: Build Android
+    needs: [lint, typecheck]
+    type: build
+    params:
+      platform: android
+      profile: ${{ inputs.profile }}
